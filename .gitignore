@@ -1,0 +1,10 @@
+/bin/
+/obj/
+.vs/
+*.user
+*.pfx
+*.p12
+*.cer
+*.msix
+*.msixupload
+ritmo.json*
