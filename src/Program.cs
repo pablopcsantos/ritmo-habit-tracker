@@ -14,9 +14,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Forms=System.Windows.Forms;
 
-[assembly:AssemblyTitle("Ritmo")]
-[assembly:AssemblyProduct("Ritmo")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyTitle("Ritmo_")]
+[assembly:AssemblyProduct("Ritmo_")]
+[assembly:AssemblyVersion("1.1.0.0")]
 namespace Ritmo {
     partial class Desktop {
         [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
@@ -27,7 +27,7 @@ namespace Ritmo {
         }
         static readonly string AppId=PackageId();
         static readonly string Exe=Assembly.GetExecutingAssembly().Location;
-        static readonly string Shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Ritmo.lnk");
+        static readonly string Shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Ritmo_.lnk");
         static readonly string Startup=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Ritmo - Widget.lnk");
         readonly Store store;
         readonly Window main,widget;
@@ -54,7 +54,7 @@ namespace Ritmo {
                     Data state;
                     try { state=store.Read(); }
                     catch(Exception e) {
-                        if(!File.Exists(store.FileName+".bak") || MessageBox.Show("Erro ao ler os hábitos. Restaurar a cópia de segurança anterior?\n\n"+e.Message,"Ritmo",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) throw;
+                        if(!File.Exists(store.FileName+".bak") || MessageBox.Show(L("Erro ao ler os hábitos. Restaurar a cópia de segurança anterior?\n\n","Could not read your habits. Restore the previous backup?\n\n","No se pudieron leer los hábitos. ¿Restaurar la copia anterior?\n\n")+e.Message,"Ritmo_",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) throw;
                         state=Store.Decode(File.ReadAllText(store.FileName+".bak"));
                         File.Copy(store.FileName,store.FileName+"."+DateTime.UtcNow.Ticks+".invalid");
                         store.Save(state);
@@ -68,12 +68,12 @@ namespace Ritmo {
                     desktop.Refresh();
                     if (!background) desktop.OpenMain();
                     app.Run();
-                } catch(Exception e) { MessageBox.Show("Não foi possível continuar.\n\n"+e.Message,"Ritmo"); }
+                } catch(Exception e) { MessageBox.Show(L("Não foi possível continuar.\n\n","Unable to continue.\n\n","No se pudo continuar.\n\n")+e.Message,"Ritmo_"); }
             }
         }
         Desktop(Store storage,Data initial,bool test) {
-            root.Background=B(Bg); store=storage; data=initial; saved=Store.Encode(data); testing=test;
-            main=new Window { Title="Ritmo",Width=Math.Min(1140,SystemParameters.WorkArea.Width),Height=Math.Min(790,SystemParameters.WorkArea.Height),
+            Locale.Code=initial.Language; root.Background=B(Bg); store=storage; data=initial; saved=Store.Encode(data); testing=test;
+            main=new Window { Title="Ritmo_",Width=Math.Min(1140,SystemParameters.WorkArea.Width),Height=Math.Min(790,SystemParameters.WorkArea.Height),
                 MinWidth=810,MinHeight=530,Background=B(Bg),WindowStartupLocation=WindowStartupLocation.CenterScreen,Content=root,UseLayoutRounding=true,
                 FontFamily=new FontFamily("Segoe UI"),WindowStyle=WindowStyle.None };
             WindowChrome.SetWindowChrome(main,new WindowChrome {CaptionHeight=35,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
@@ -84,20 +84,19 @@ namespace Ritmo {
             };
             widget=MakeWidget();
             if(test) return;
-            tray=new Forms.NotifyIcon {Icon=System.Drawing.Icon.ExtractAssociatedIcon(Exe), Text="Ritmo • Hábitos",Visible=true};
+            tray=new Forms.NotifyIcon {Icon=System.Drawing.Icon.ExtractAssociatedIcon(Exe), Text="Ritmo_",Visible=true};
             var menu=new Forms.ContextMenuStrip();
-            menu.Items.Add("Abrir Ritmo",null,delegate{ OpenMain(); });
-            var show=menu.Items.Add("Widget",null,delegate{ ToggleWidget(); });
-            menu.Opening+=delegate{show.Text=data.Visible?"Ocultar widget":"Mostrar widget";};
-            menu.Items.Add("Personalizar widget",null,delegate{OpenMain(); if(!editing) Navigate(2);});
+            menu.Items.Add("",null,delegate{ OpenMain(); });
+            menu.Items.Add("Widget",null,delegate{ ToggleWidget(); });
+            menu.Items.Add("",null,delegate{OpenMain(); if(!editing) Navigate(2);});
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("Sair do Ritmo",null,delegate{exiting=true; Application.Current.Shutdown();});
+            menu.Items.Add("",null,delegate{exiting=true; Application.Current.Shutdown();});
             tray.ContextMenuStrip=menu;
             tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left) OpenMain();};
             var timer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(15) };
             timer.Tick+=delegate { NewDay(); };
             timer.Start();
-            Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=delegate {widget.Dispatcher.BeginInvoke(new Action(PlaceWidget));};
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=delegate {widget.Dispatcher.BeginInvoke(new Action(RenderWidget));};
         }
         bool NewDay() {
             if(today==DateTime.Today || testing) return false;
@@ -113,7 +112,7 @@ namespace Ritmo {
             } catch(Exception e) {
                 data=Store.Decode(saved);
                 if(editing) cancelEditor();
-                MessageBox.Show("A alteração foi desfeita. Não foi possível salvar.\n"+e.Message,"Ritmo");
+                MessageBox.Show(L("A alteração foi desfeita. Não foi possível salvar.\n","Could not save. The change was undone.\n","No se pudo guardar. Se deshizo el cambio.\n")+e.Message,"Ritmo_");
                 Refresh(); return false;
             }
         }
@@ -131,13 +130,13 @@ namespace Ritmo {
             bool packaged=AppId!=null;
             string target=packaged?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"):Exe;
             string args=packaged?@"shell:AppsFolder\"+AppId:startup?"--widget":"";
-            if (File.Exists(path) && link.Description!="Ritmo • Hábitos") throw new IOException("Já existe outro atalho com esse nome.");
-            link.TargetPath=target; link.Arguments=args; link.Description="Ritmo • Hábitos";
+            if (File.Exists(path) && link.Description!="Ritmo • Hábitos" && link.Description!="Ritmo_") throw new IOException(L("Já existe outro atalho com esse nome.","A shortcut with this name already exists.","Ya existe otro acceso directo con ese nombre."));
+            link.TargetPath=target; link.Arguments=args; link.Description="Ritmo_";
             link.IconLocation=Exe+",0"; link.Save();
         }
         void ShellChange(Action change) {
             try {change();}
-            catch(Exception e){MessageBox.Show("Confira as permissões do Windows.\n"+e.Message,"Ritmo");}
+            catch(Exception e){MessageBox.Show(L("Confira as permissões do Windows.\n","Check your Windows permissions.\n","Revisa los permisos de Windows.\n")+e.Message,"Ritmo_");}
             Refresh();
         }
         void StartupChange() {
@@ -146,7 +145,7 @@ namespace Ritmo {
                 if(!File.Exists(Startup)) {Link(Startup,true);return;}
                 dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
                 dynamic link=shell.CreateShortcut(Startup);
-                if(link.Description!="Ritmo • Hábitos") throw new IOException("O atalho existente pertence a outro aplicativo.");
+                if(link.Description!="Ritmo • Hábitos" && link.Description!="Ritmo_") throw new IOException(L("O atalho existente pertence a outro aplicativo.","The existing shortcut belongs to another app.","El acceso directo existente pertenece a otra aplicación."));
                 File.Delete(Startup);
             });
         }
@@ -157,17 +156,18 @@ namespace Ritmo {
             return M(b,0,0,0,5);
         }
         void Refresh() {
+            ApplyLanguage();
             var shell=GridOf(195,-1);
             var side=new DockPanel();
-            var footer=V(M(Rule(),8,0,8,15),Nav("Configurações",Gear,3));
+            var footer=V(M(Rule(),8,0,8,15),Nav(L("Configurações","Settings","Configuración"),Gear,3));
             DockPanel.SetDock(footer,Dock.Bottom); side.Children.Add(footer);
-            side.Children.Add(V(M(H(Logo(32),M(T("Ritmo",24,Text,true),10)),10,23,0,43),
-                Nav("Meus hábitos",Home,0),Nav("Histórico",Chart,1),Nav("Widget",Widgets,2)));
+            side.Children.Add(V(M(H(Logo(32),M(T("Ritmo_",24,Text,true),10)),10,23,0,43),
+                Nav(L("Meus hábitos","My habits","Mis hábitos"),Home,0),Nav(L("Histórico","History","Historial"),Chart,1),Nav("Widget",Widgets,2)));
             Put(shell,Box(M(side,15,0,15,14),"#15191F",0,0));
             var area=new DockPanel();
-            var controls=H(Symbol("M4,12 H20","Minimizar",()=>main.WindowState=WindowState.Minimized),
-                M(Symbol("M5,5 H19 V19 H5 Z","Maximizar ou restaurar",()=>main.WindowState=main.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized),8,0,8),
-                Symbol(Close,"Minimizar para a bandeja",()=>main.Hide()));
+            var controls=H(Symbol("M4,12 H20",L("Minimizar","Minimize","Minimizar"),()=>main.WindowState=WindowState.Minimized),
+                M(Symbol("M5,5 H19 V19 H5 Z",L("Maximizar ou restaurar","Maximize or restore","Maximizar o restaurar"),()=>main.WindowState=main.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized),8,0,8),
+                Symbol(Close,L("Minimizar para a bandeja","Minimize to tray","Minimizar a la bandeja"),()=>main.Hide()));
             WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
             var title=M(Pair(T(""),controls),0,4,8,0);
             DockPanel.SetDock(title,Dock.Top); area.Children.Add(title);

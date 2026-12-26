@@ -15,7 +15,7 @@ namespace Ritmo {
     partial class Desktop {
         const string Bg="#101318", PanelBg="#191E25", Line="#2A323B", Text="#F2F6FA", Muted="#A1ADBA", Green="#63E6B5", Dark="#0C2924", Clear="Transparent";
         static readonly string[] Colors={Green,"#7BB9FF","#BC9BFF","#FF9883","#FFD071","#ED90C3"};
-        static readonly string[] ColorNames={"Menta","Azul","Lavanda","Coral","Mel","Rosa"};
+        static string[] ColorNames {get{return new[]{L("Menta","Mint","Menta"),L("Azul","Blue","Azul"),L("Lavanda","Lavender","Lavanda"),L("Coral","Coral","Coral"),L("Mel","Honey","Miel"),L("Rosa","Pink","Rosa")};}}
         const string Plus="M5,12 H19 M12,5 V19", Check="M5,12 L10,17 19,7", Close="M6,6 L18,18 M6,18 L18,6",
             Next="M9,5 L16,12 9,19", Prev="M15,5 L8,12 15,19",
             Calendar="M4,5 H20 Q21,5 21,7 V20 Q21,21 20,21 H4 Q3,21 3,20 V7 Q3,5 4,5 M3,10 H21 M8,3 V7 M16,3 V7",
@@ -40,7 +40,7 @@ namespace Ritmo {
             "M16,12 A4,4 0 1 0 8,12 A4,4 0 1 0 16,12 M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7,7 M17,17 L19,19 M5,19 L7,17 M17,7 L19,5",
             "M12,2 L15,9 22,10 17,15 18,22 12,18 6,22 7,15 2,10 9,9 Z"
         };
-        static readonly string[] IconNames={"Livro","Água","Meditação","Folha","Estudo","Sono","Música","Escrita","Coração","Idiomas","Sol","Estrela"};
+        static string[] IconNames {get{return new[]{L("Livro","Book","Libro"),L("Água","Water","Agua"),L("Meditação","Meditation","Meditación"),L("Folha","Leaf","Hoja"),L("Estudo","Study","Estudio"),L("Sono","Sleep","Sueño"),L("Música","Music","Música"),L("Escrita","Writing","Escritura"),L("Coração","Heart","Corazón"),L("Idiomas","Languages","Idiomas"),L("Sol","Sun","Sol"),L("Estrela","Star","Estrella")};}}
         static readonly Dictionary<string,Brush> brushes = new Dictionary<string,Brush>();
         static Brush B(string hex) {
             Brush brush;

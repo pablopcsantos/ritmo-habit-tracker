@@ -1,24 +1,19 @@
-# Publicação de Ritmo na Microsoft Store
+# Publicação de Ritmo_ na Microsoft Store
 
 ## Gerar o pacote
 
-O script `package.ps1` recompila o aplicativo, prepara os ícones e inclui um inicializador que executa o Ritmo com `--widget`. Use o MakeAppx do Windows SDK x64. Se a ferramenta estiver fora da pasta padrão do SDK, passe o caminho completo em `-MakeAppx`.
+O script `package.ps1` recompila o aplicativo, prepara os ícones e inclui um inicializador que executa o Ritmo_ com `--widget`. Use o MakeAppx do Windows SDK x64. Se a ferramenta estiver fora da pasta padrão do SDK, passe o caminho completo em `-MakeAppx`.
 
 ```powershell
 .\package.ps1
 ```
 
-Por padrão, `bin\Ritmo-x64.msix` usa a identidade provisória `Ritmo.Local` e o editor `CN=RitmoLocal`. Esse arquivo sem assinatura serve para inspecionar o pacote. Para experimentar o app diretamente, abra `bin\Ritmo.exe`.
+O pacote usa a identidade do produto **Ritmo_** (9NF6FVXX007N), a arquitetura x64 e a versão 1.1.0.0. O script usa MakePri e MakeAppx da mesma pasta do SDK para incluir os recursos pt-BR, en-US e es-ES. A saída em `bin\Ritmo-x64.msix` é destinada à submissão na Store. Para experimentar a versão portátil, execute `bin\Ritmo.exe`.
 
 ## Preparar uma submissão
 
-1. Reserve o nome do produto no Partner Center. Confira a [identidade do pacote](https://learn.microsoft.com/windows/msix/desktop/desktop-to-uwp-manual-conversion) e o nome de exibição do editor.
-2. Ajuste o nome no app se necessário. Gere o pacote com os dados da conta. Substitua os valores ilustrativos abaixo pelos do produto e incremente a versão a cada envio.
-
-```powershell
-.\package.ps1 -Identity 'NomeDoPacote' -Publisher 'CN=IdentidadeDoEditor' -PublisherName 'Nome do editor' -DisplayName 'Ritmo' -Version '1.0.0.0'
-```
-
+1. Confirme os dados do produto no Partner Center e a versão do pacote. Aumente a versão nas atualizações.
+2. Execute `.\build.ps1 -Test` e depois `.\bin\Tests.exe --store` em ambiente gráfico. O gerador usa dados fictícios, renderiza seis capturas em cada idioma e cria quatro imagens de marca em `bin\store`. Use a [política de privacidade](../PRIVACY.md) na listagem.
 3. Faça a validação em um computador de teste. Para instalação local do MSIX, use uma cópia com assinatura confiável e editor correspondente. Para distribuição pela Store, consulte o [guia de assinatura](https://learn.microsoft.com/windows/msix/package/sign-msix-package-guide).
 4. Execute o Windows App Certification Kit na instalação de teste. Confira os resultados antes da submissão.
 5. Preencha a listagem em pt-BR, classificação etária, suporte, informações de privacidade, preços e disponibilidade. Use capturas da versão final. Confira as [políticas da Microsoft Store](https://learn.microsoft.com/windows/apps/publish/store-policies).
@@ -33,6 +28,4 @@ Por padrão, `bin\Ritmo-x64.msix` usa a identidade provisória `Ritmo.Local` e o
 - Testar a virada de domingo para segunda, suspensão, mudança de escala, janelas maximizadas e **Mostrar área de trabalho**.
 - Exportar e importar dados, atualizar o pacote e validar a preservação do histórico. Desinstalar e verificar os atalhos.
 
-## Texto sugerido para a listagem
-
-Acompanhe seus hábitos na área de trabalho do Windows. Escolha os dias da semana e marque cada hábito diretamente no widget. Veja seu progresso diário, consulte o histórico mensal e personalize tamanho, posição e cores. Seus dados ficam no computador e podem ser exportados a qualquer momento.
+- Alternar entre os três idiomas, tamanhos de título e modos do cabeçalho. Confirmar que o widget permanece atrás dos demais aplicativos.

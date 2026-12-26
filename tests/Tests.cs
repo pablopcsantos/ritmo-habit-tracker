@@ -12,7 +12,7 @@ using System.Windows.Threading;
 namespace Ritmo {
     class DesktopTests {
         [STAThread] public static int Main(string[] args) {
-            try { if(args.Contains("--smoke")) Desktop.Smoke(); else Desktop.Test(); return 0; }
+            try { if(args.Contains("--smoke")) Desktop.Smoke(); else if(args.Contains("--store")) Desktop.StoreImages(); else Desktop.Test(); return 0; }
             catch(Exception ex) {Console.Error.WriteLine(ex);return 1;}
         }
     }
@@ -61,7 +61,7 @@ namespace Ritmo {
             archived.Schedule(d.AddDays(7),archived.ArchivedMask);
             Verify(!archived.Due(d) && archived.Due(d.AddDays(7)),"restoration skips archived dates");
             var storage=new Store("bin/test-"+Guid.NewGuid().ToString("N"));
-            var state=new Data();
+            var state=new Data {Language="pt-BR"};
             var a=new Desktop(storage,state,true);
             a.today=d;
             a.Refresh();
@@ -102,7 +102,7 @@ namespace Ritmo {
             a.Refresh();
             Render(a.root,1140,900,"main");
             Render(a.root,810,640,"small");
-            Render((FrameworkElement)a.widget.Content,426,double.PositiveInfinity,"widget");
+            Render((FrameworkElement)a.widget.Content,a.widget.Width,double.PositiveInfinity,"widget");
             a.Navigate(1);Render(a.root,1140,810,"history");
             a.Navigate(2);Render(a.root,1140,810,"settings");
             Render(a.root,810,640,"compact");
@@ -122,6 +122,7 @@ namespace Ritmo {
             a.Refresh();
             Render((FrameworkElement)a.widget.Content,a.widget.Width,double.PositiveInfinity,"overflow");
             Verify(a.widgetRows.VerticalOffset>0,"keep widget scroll after refresh");
+            a.TestLanguages();
             Console.WriteLine(count+" tests passed");
         }
     }

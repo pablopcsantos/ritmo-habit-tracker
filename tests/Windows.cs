@@ -12,7 +12,7 @@ namespace Ritmo {
             var app=new Application {ShutdownMode=ShutdownMode.OnExplicitShutdown};
             LoadTheme(app);
             var storage=new Store(Path.GetFullPath("bin/smoke-"+Guid.NewGuid().ToString("N")));
-            var d=new Desktop(storage,new Data(),false);
+            var d=new Desktop(storage,new Data{Language="pt-BR"},false);
             try {
                 var h=new Habit {Name="Teste temporário"};
                 h.Schedule(d.today,127);
@@ -20,11 +20,21 @@ namespace Ritmo {
                 d.Refresh();
                 app.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
                 Verify(d.widget.IsVisible && !d.main.IsVisible && d.tray.Visible,"startup mode");
-                Click((UIElement)d.widget.Content,h.Name+" • "+d.today.ToString("dd/MM"));
+                Click((UIElement)d.widget.Content,h.Name+" • "+d.today.ToString("dd/MM",Dates.Culture));
                 Verify(storage.Read().Habits.Single().Has(d.today),"native widget and file");
                 d.tray.ContextMenuStrip.Items[0].PerformClick();
                 d.main.UpdateLayout();
                 Verify(d.main.IsVisible,"tray opens panel");
+                var handle=new System.Windows.Interop.WindowInteropHelper(d.widget).Handle;
+                var panel=new System.Windows.Interop.WindowInteropHelper(d.main).Handle;
+                SetWindowPos(handle,IntPtr.Zero,0,0,0,0,0x13);
+                bool behind=false;
+                for(var w=GetWindow(handle,3); w!=IntPtr.Zero;w=GetWindow(w,3)) {
+                    if(w==panel){behind=true;break;}
+                }
+                Verify(behind && (GetWindowLong(handle,-20)&8)==0,"widget stays behind the panel even on a raise request");
+                d.data.Language="es-ES";d.Refresh();
+                Verify(d.tray.ContextMenuStrip.Items[4].Text=="Salir de Ritmo_","tray language");
                 d.main.Close();
                 Verify(!d.main.IsVisible && d.widget.IsVisible,"close to tray");
                 d.ToggleWidget();Verify(!d.widget.IsVisible,"hide widget");
@@ -43,5 +53,7 @@ namespace Ritmo {
                 app.Shutdown();
             }
         }
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern IntPtr GetWindow(IntPtr window, int direction);
     }
 }

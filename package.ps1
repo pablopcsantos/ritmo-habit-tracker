@@ -1,10 +1,10 @@
 param(
     [string]$MakeAppx,
-    [string]$Identity='Ritmo.Local',
-    [string]$Publisher='CN=RitmoLocal',
-    [string]$PublisherName='Ritmo Local',
-    [string]$DisplayName='Ritmo',
-    [string]$Version='1.0.0.0'
+    [string]$Identity='pablopcdsantos.Ritmo',
+    [string]$Publisher='CN=A3E973B8-1411-4314-B754-F3DADD99C070',
+    [string]$PublisherName='pablopcdsantos',
+    [string]$DisplayName='Ritmo_',
+    [string]$Version='1.1.0.0'
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
@@ -29,6 +29,14 @@ try {
     $xml.Package.Properties.DisplayName=$DisplayName
     $xml.Package.Applications.Application.VisualElements.DisplayName=$DisplayName
     $xml.Save("$stage\AppxManifest.xml")
+    $pri=Join-Path (Split-Path (Resolve-Path $MakeAppx)) 'makepri.exe'
+    & $pri createconfig /cf bin/priconfig.xml /dq pt-BR /o | Out-Null
+    if($LASTEXITCODE){throw 'MakePri configuration failed'}
+    [xml]$config=Get-Content bin/priconfig.xml -Raw
+    $null=$config.resources.RemoveChild($config.resources.packaging)
+    $config.Save("$PSScriptRoot\bin\priconfig.xml")
+    & $pri new /pr "$PSScriptRoot\packaging\Strings" /in $Identity /cf bin/priconfig.xml /of "$stage\resources.pri" /o | Out-Null
+    if($LASTEXITCODE){throw 'MakePri failed'}
     & $MakeAppx pack /d $stage /p bin/Ritmo-x64.msix /o
     if($LASTEXITCODE){throw 'MSIX build failed'}
 } finally {Pop-Location}

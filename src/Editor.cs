@@ -11,15 +11,15 @@ using Microsoft.Win32;
 namespace Ritmo {
     partial class Desktop {
         static TextBlock Label(string s) {return M(T(s,13,Muted,true),0,17,0,8);}
-        static bool Ask(string s) { return MessageBox.Show(s,"Ritmo",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes; }
+        static bool Ask(string s) { return MessageBox.Show(s,"Ritmo_",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes; }
         void Editor(Habit current,string suggestion="",int initialIcon=0,int initialColor=0) {
             if(editing) return;
             editing=true; widget.IsEnabled=false;root.Children[0].IsEnabled=false;
             bool create=current==null;
             int mask=create?127:current.Mask, color=create?initialColor:current.Color, icon=create?initialIcon:current.Icon;
-            string heading=create?"Novo hábito":"Editar hábito";
-            var name=new TextBox{Text=create?suggestion:current.Name,MaxLength=60};
-            var start=new TextBox{Text=today.ToString("dd/MM/yyyy",Dates.Pt),MaxLength=10};
+            string heading=create?L("Novo hábito","New habit","Nuevo hábito"):L("Editar hábito","Edit habit","Editar hábito");
+            var name=new TextBox{Text=create?suggestion:current.Name,MaxLength=55};
+            var start=new TextBox{Text=today.ToString(Locale.DatePattern,Dates.Culture),MaxLength=10};
             var days=new UniformGrid{Columns=7};
             var symbols=new UniformGrid{Columns=6};
             var colors=new UniformGrid{Columns=6};
@@ -48,10 +48,11 @@ namespace Ritmo {
             Action save=delegate{
                 var value=name.Text.Trim();
                 DateTime from=today;
-                if(value.Length==0 || value.Any(char.IsControl)){error.Text="Digite o nome do hábito.";return;}
-                if(mask==0){error.Text="Selecione pelo menos um dia.";return;}
-                if(create && (!DateTime.TryParseExact(start.Text,"dd/MM/yyyy",Dates.Pt,DateTimeStyles.None,out from) || from>today || from.Year<1900)) {
-                    error.Text="Use uma data válida até hoje (dd/mm/aaaa).";return;
+                if(value.Length==0 || value.Any(char.IsControl)){error.Text=L("Digite o nome do hábito.","Enter a habit name.","Escribe el nombre del hábito.");return;}
+                if(value.Length>55 && (create || current.Name!=value)){error.Text=L("Use até 55 caracteres.","Use up to 55 characters.","Usa hasta 55 caracteres.");return;}
+                if(mask==0){error.Text=L("Selecione pelo menos um dia.","Choose at least one day.","Selecciona al menos un día.");return;}
+                if(create && (!DateTime.TryParseExact(start.Text,Locale.DatePattern,Dates.Culture,DateTimeStyles.None,out from) || from>today || from.Year<1900)) {
+                    error.Text=L("Use uma data válida até hoje (dd/mm/aaaa).","Use today or an earlier date (mm/dd/yyyy).","Usa una fecha válida hasta hoy (dd/mm/aaaa).");return;
                 }
                 var h=current??new Habit();
                 if(create) data.Habits.Add(h);
@@ -63,14 +64,14 @@ namespace Ritmo {
                 Refresh();
                 if(setup && !testing) Setup();
             };
-            var ok=ActionButton(create?"Criar hábito":"Salvar",save,true,Check);ok.IsDefault=true;
-            var bottom=Pair(create?(UIElement)T(""):Btn(T("Arquivar",14,"#FFAC99",true),delegate{
-                if(!Ask("Arquivar este hábito? Você poderá restaurá-lo nas configurações."))return;
+            var ok=ActionButton(create?L("Criar hábito","Create habit","Crear hábito"):L("Salvar","Save","Guardar"),save,true,Check);ok.IsDefault=true;
+            var bottom=Pair(create?(UIElement)T(""):Btn(T(L("Arquivar","Archive","Archivar"),14,"#FFAC99",true),delegate{
+                if(!Ask(L("Arquivar este hábito? Você poderá restaurá-lo nas configurações.","Archive this habit? You can restore it in Settings.","¿Archivar este hábito? Podrás restaurarlo en Configuración.")))return;
                 current.Schedule(today,0);cancelEditor();Commit();
-            },"Arquivar"),H(M(ActionButton("Cancelar",cancelEditor),0,0,8),ok));
-            var card=Box(V(Pair(T(heading,23,Text,true),Symbol(Close,"Fechar",cancelEditor)),Label("Nome"),name,Label("Repetir em"),days,
-                create?Label("Data de início   ·   dd/mm/aaaa"):null,create?start:null,
-                Label("Ícone"),symbols,Label("Cor"),colors,M(error,0,10,0,10),bottom),PanelBg,24,20,Line);
+            },L("Arquivar","Archive","Archivar")),H(M(ActionButton(L("Cancelar","Cancel","Cancelar"),cancelEditor),0,0,8),ok));
+            var card=Box(V(Pair(T(heading,23,Text,true),Symbol(Close,L("Fechar","Close","Cerrar"),cancelEditor)),Label(L("Nome   ·   até 55 caracteres","Name   ·   up to 55 characters","Nombre   ·   hasta 55 caracteres")),name,Label(L("Repetir em","Repeat on","Repetir los")),days,
+                create?Label(L("Data de início   ·   dd/mm/aaaa","Start date   ·   mm/dd/yyyy","Fecha de inicio   ·   dd/mm/aaaa")):null,create?start:null,
+                Label(L("Ícone","Icon","Icono")),symbols,Label(L("Cor","Color","Color")),colors,M(error,0,10,0,10),bottom),PanelBg,24,20,Line);
             shade.Child=ScrollCard(card);root.Children.Add(shade);
             name.Focus();name.SelectAll();
         }
@@ -87,54 +88,55 @@ namespace Ritmo {
             Action draw=null;
             draw=delegate {
                 choices.Children.Clear();
-                if(AppId==null)choices.Children.Add(Option("Iniciar com o Windows","Abrir só o widget ao entrar na sua conta.",
-                    Switch(startup,"Iniciar com o Windows",delegate{startup=!startup;draw();})));
+                if(AppId==null)choices.Children.Add(Option(L("Iniciar com o Windows","Start with Windows","Iniciar con Windows"),L("Abrir só o widget ao entrar na sua conta.","Show just the widget when you sign in.","Mostrar solo el widget al iniciar sesión."),
+                    Switch(startup,L("Iniciar com o Windows","Start with Windows","Iniciar con Windows"),delegate{startup=!startup;draw();})));
                 else choices.Children.Add(StartupRow());
-                choices.Children.Add(Option("Criar atalho","Abrir o Ritmo pela área de trabalho.",
-                    Switch(shortcut,"Criar atalho",delegate{shortcut=!shortcut;draw();})));
+                choices.Children.Add(Option(L("Criar atalho","Create shortcut","Crear acceso directo"),L("Abrir o Ritmo_ pela área de trabalho.","Open Ritmo_ from your desktop.","Abrir Ritmo_ desde el escritorio."),
+                    Switch(shortcut,L("Criar atalho","Create shortcut","Crear acceso directo"),delegate{shortcut=!shortcut;draw();})));
             };
             draw();
-            var accept=ActionButton("Concluir",delegate{
+            var accept=ActionButton(L("Concluir","Finish","Finalizar"),delegate{
                 cancelEditor();
                 if(startup)ShellChange(()=>Link(Startup,true));
                 if(shortcut)ShellChange(()=>Link(Shortcut,false));
             },true);
-            shade.Child=ScrollCard(Box(V(T("Seu widget está pronto",22,Text,true),
-                M(T("Ao fechar a janela, o Ritmo fica na bandeja.",14,Muted),0,10,0,12),choices,
-                M(Pair(Btn(T("Agora não",14,Muted),cancelEditor,"Agora não"),accept),0,15)),PanelBg,24,18,Line));
+            shade.Child=ScrollCard(Box(V(T(L("Seu widget está pronto","Your widget is ready","Tu widget está listo"),22,Text,true),
+                M(T(L("Ao fechar a janela, o Ritmo_ fica na bandeja.","When you close the window, Ritmo_ stays in the tray.","Al cerrar la ventana, Ritmo_ sigue en la bandeja."),14,Muted),0,10,0,12),choices,
+                M(Pair(Btn(T(L("Agora não","Not now","Ahora no"),14,Muted),cancelEditor,L("Agora não","Not now","Ahora no")),accept),0,15)),PanelBg,24,18,Line));
             root.Children.Add(shade);accept.Focus();
         }
+        bool packagedSettings=AppId!=null;
         UIElement StartupRow() {
-            if(AppId!=null)return Option("Iniciar com o Windows","Gerencie o Ritmo nos aplicativos de inicialização do Windows.",ActionButton("Abrir ajustes",StartupChange));
+            if(packagedSettings)return Option(L("Iniciar com o Windows","Start with Windows","Iniciar con Windows"),L("Gerencie o Ritmo_ nos aplicativos de inicialização do Windows.","Manage Ritmo_ in Windows Startup Apps.","Gestiona Ritmo_ en las aplicaciones de inicio de Windows."),ActionButton(L("Abrir ajustes","Open settings","Abrir ajustes"),StartupChange));
             bool enabled=File.Exists(Startup);
-            return Option("Iniciar com o Windows",enabled?"Atalho de inicialização criado. O Windows pode desativá-lo.":"Abrir o widget e a bandeja ao entrar na conta.",
-                Switch(enabled,"Inicialização",StartupChange));
+            return Option(L("Iniciar com o Windows","Start with Windows","Iniciar con Windows"),enabled?L("Atalho de inicialização criado. O Windows pode desativá-lo.","Startup shortcut created. Windows may disable it.","Acceso de inicio creado. Windows puede desactivarlo."):L("Abrir o widget e a bandeja ao entrar na conta.","Open the widget and tray icon at sign-in.","Abrir el widget y el icono de la bandeja al iniciar sesión."),
+                Switch(enabled,L("Inicialização","Startup","Inicio"),StartupChange));
         }
         FrameworkElement Settings() {
-            var body=V(Heading("Configurações","Preferências do Windows e dados locais."),T("Windows",19,Text,true),
-                M(Box(V(StartupRow(),Rule(),Option("Atalho na área de trabalho","Use o atalho para reabrir o painel do Ritmo.",ActionButton("Criar atalho",()=>ShellChange(()=>Link(Shortcut,false)))),
-                    Rule(),Option("Bandeja do sistema","Fechar a janela mantém o widget em execução. Para encerrar, clique com o botão direito no ícone e escolha Sair do Ritmo.",T(""))),PanelBg,18,15,Line),0,12,0,22),
-                T("Seus dados",19,Text,true),
-                M(Box(Option("Cópia de segurança","Hábitos, histórico e aparência em um arquivo JSON.",H(M(ActionButton("Importar",Import),0,0,8),ActionButton("Exportar",Export))),PanelBg,18,15,Line),0,12,0,22));
-            if(data.Habits.Any(h=>h.Mask==0))body.Children.Add(T("Arquivados",19,Text,true));
+            var body=V(Heading(L("Configurações","Settings","Configuración"),L("Idioma, widget, Windows e dados locais.","Language, widget, Windows and local data.","Idioma, widget, Windows y datos locales.")),Preferences(),T("Windows",19,Text,true),
+                M(Box(V(StartupRow(),Rule(),Option(L("Atalho na área de trabalho","Desktop shortcut","Acceso en el escritorio"),L("Use o atalho para reabrir o painel do Ritmo_.","Use the shortcut to reopen the Ritmo_ dashboard.","Usa el acceso directo para volver a abrir el panel de Ritmo_."),ActionButton(L("Criar atalho","Create shortcut","Crear acceso directo"),()=>ShellChange(()=>Link(Shortcut,false)))),
+                    Rule(),Option(L("Bandeja do sistema","System tray","Bandeja del sistema"),L("Fechar a janela mantém o widget em execução. Para encerrar, clique com o botão direito no ícone e escolha Sair do Ritmo_.","Closing the window keeps the widget running. To quit, right-click the tray icon and choose Quit Ritmo_.","El widget sigue activo al cerrar la ventana. Para salir, haz clic derecho en el icono y elige Salir de Ritmo_."),T(""))),PanelBg,18,15,Line),0,12,0,22),
+                T(L("Seus dados","Your data","Tus datos"),19,Text,true),
+                M(Box(Option(L("Cópia de segurança","Backup","Copia de seguridad"),L("Hábitos, histórico e aparência em um arquivo JSON.","Habits, history and preferences in a JSON file.","Hábitos, historial y preferencias en un archivo JSON."),H(M(ActionButton(L("Importar","Import","Importar"),Import),0,0,8),ActionButton(L("Exportar","Export","Exportar"),Export))),PanelBg,18,15,Line),0,12,0,22));
+            if(data.Habits.Any(h=>h.Mask==0))body.Children.Add(T(L("Arquivados","Archived habits","Hábitos archivados"),19,Text,true));
             foreach(var h in data.Habits.Where(x=>x.Mask==0)){
-                body.Children.Add(M(Box(Pair(Name(h,"Arquivado"),H(
-                    Btn(T("Excluir",14,"#FFAC99"),delegate{if(Ask("Excluir permanentemente este hábito e todo o histórico dele?")){data.Habits.Remove(h);Commit();}},"Excluir"),
-                    ActionButton("Restaurar",delegate{h.Schedule(today,h.ArchivedMask==0?127:h.ArchivedMask); Commit();}))),PanelBg,18,16,Line),0,12));
+                body.Children.Add(M(Box(Pair(Name(h,L("Arquivado","Archived","Archivado")),H(
+                    Btn(T(L("Excluir","Delete","Eliminar"),14,"#FFAC99"),delegate{if(Ask(L("Excluir permanentemente este hábito e todo o histórico dele?","Permanently delete this habit and its entire history?","¿Eliminar definitivamente este hábito y todo su historial?"))){data.Habits.Remove(h);Commit();}},L("Excluir","Delete","Eliminar")),
+                    ActionButton(L("Restaurar","Restore","Restaurar"),delegate{h.Schedule(today,h.ArchivedMask==0?127:h.ArchivedMask); Commit();}))),PanelBg,18,16,Line),0,12));
             }
             return body;
         }
         void Export() {
-            var dialog=new SaveFileDialog {Filter="Ritmo (*.json)|*.json",FileName="Ritmo-"+Dates.Key(today)+".json"};
+            var dialog=new SaveFileDialog {Filter="Ritmo_ (*.json)|*.json",FileName="Ritmo_-"+Dates.Key(today)+".json"};
             if(dialog.ShowDialog(main)==true)ShellChange(()=>File.WriteAllText(dialog.FileName,Store.Encode(data)));
         }
         void Import() {
-            var dialog=new OpenFileDialog {Filter="Ritmo (*.json)|*.json"};
+            var dialog=new OpenFileDialog {Filter="Ritmo_ (*.json)|*.json"};
             if(dialog.ShowDialog(main)!=true)return;
             Data next;
             try { if(new FileInfo(dialog.FileName).Length>16777216)throw new InvalidDataException();next=Store.Decode(File.ReadAllText(dialog.FileName)); }
-            catch {MessageBox.Show("Não foi possível ler a cópia de segurança. Seus dados foram mantidos.","Ritmo");return;}
-            if(!Ask("Substituir todos os hábitos, o histórico e a aparência pelos dados desta cópia?"))return;
+            catch {MessageBox.Show(L("Não foi possível ler a cópia de segurança. Seus dados foram mantidos.","Could not read the backup. Your data is unchanged.","No se pudo leer la copia de seguridad. Tus datos siguen intactos."),"Ritmo_");return;}
+            if(!Ask(L("Substituir todos os hábitos, o histórico e a aparência pelos dados desta cópia?","Replace all habits, history and preferences with this backup?","¿Reemplazar los hábitos, el historial y las preferencias por esta copia?")))return;
             next.Configured=true;data=next;Commit();
         }
     }

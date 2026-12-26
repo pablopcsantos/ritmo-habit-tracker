@@ -4,22 +4,22 @@
  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
  IgnorableNamespaces="uap uap5 rescap">
- <Identity Name="Ritmo.Local" Publisher="CN=RitmoLocal" Version="1.0.0.0" ProcessorArchitecture="x64" />
+ <Identity Name="pablopcdsantos.Ritmo" Publisher="CN=A3E973B8-1411-4314-B754-F3DADD99C070" Version="1.1.0.0" ProcessorArchitecture="x64" />
  <Properties>
-  <DisplayName>Ritmo</DisplayName>
-  <PublisherDisplayName>Ritmo Local</PublisherDisplayName>
+  <DisplayName>Ritmo_</DisplayName>
+  <PublisherDisplayName>pablopcdsantos</PublisherDisplayName>
   <Logo>Assets\Logo50.png</Logo>
  </Properties>
  <Dependencies>
   <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0"/>
  </Dependencies>
- <Resources><Resource Language="pt-BR"/></Resources>
+ <Resources><Resource Language="pt-BR"/><Resource Language="en-US"/><Resource Language="es-ES"/></Resources>
  <Applications>
   <Application Id="Ritmo" Executable="Ritmo.exe" EntryPoint="Windows.FullTrustApplication">
-   <uap:VisualElements DisplayName="Ritmo" Description="Acompanhe seus hábitos no widget da área de trabalho." BackgroundColor="transparent" Square150x150Logo="Assets\Logo150.png" Square44x44Logo="Assets\Logo44.png"/>
+   <uap:VisualElements DisplayName="Ritmo_" Description="ms-resource:AppDescription" BackgroundColor="transparent" Square150x150Logo="Assets\Logo150.png" Square44x44Logo="Assets\Logo44.png"/>
    <Extensions>
     <uap5:Extension Category="windows.startupTask" Executable="RitmoStartup.exe" EntryPoint="Windows.FullTrustApplication">
-     <uap5:StartupTask TaskId="RitmoWidget" Enabled="true" DisplayName="Ritmo"/>
+     <uap5:StartupTask TaskId="RitmoWidget" Enabled="true" DisplayName="Ritmo_"/>
     </uap5:Extension>
    </Extensions>
   </Application>

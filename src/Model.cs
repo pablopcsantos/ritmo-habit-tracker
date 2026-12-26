@@ -7,18 +7,23 @@ using System.Web.Script.Serialization;
 
 namespace Ritmo {
     static class Dates {
-        public static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-BR");
-        public static readonly string[] Days = { "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom" };
+        public static CultureInfo Culture { get {return Locale.Culture;} }
+        static readonly string[][] DayNames={
+            new[]{"Seg","Ter","Qua","Qui","Sex","Sáb","Dom"},
+            new[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"},
+            new[]{"Lun","Mar","Mié","Jue","Vie","Sáb","Dom"}
+        };
+        public static string[] Days {get{return DayNames[Array.IndexOf(Locale.Codes,Locale.Code)];}}
         public static int Index(DateTime d) { return ((int)d.DayOfWeek + 6) % 7; }
         public static DateTime Monday(DateTime d) { return d.Date.AddDays(-Index(d)); }
         public static string Key(DateTime d) { return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
         public static DateTime Parse(string key) { return DateTime.ParseExact(key, "yyyy-MM-dd", CultureInfo.InvariantCulture); }
         public static int Percent(int done, int total) { return total == 0 ? 0 : (int)Math.Round(100.0 * done / total); }
-        public static string Capital(string text) { return char.ToUpper(text[0], Pt) + text.Substring(1); }
+        public static string Capital(string text) { return char.ToUpper(text[0], Culture) + text.Substring(1); }
         public static string Frequency(int mask) {
-            if (mask == 127) return "Todos os dias";
-            if (mask == 31) return "Segunda a sexta";
-            if (mask == 96) return "Fim de semana";
+            if (mask == 127) return Locale.Pick("Todos os dias","Every day","Todos los días");
+            if (mask == 31) return Locale.Pick("Segunda a sexta","Monday to Friday","De lunes a viernes");
+            if (mask == 96) return Locale.Pick("Fim de semana","Weekends","Fin de semana");
             return string.Join(", ", Days.Where((d,i) => (mask & (1 << i)) != 0));
         }
     }
@@ -74,14 +79,16 @@ namespace Ritmo {
         public int Theme { get; set; }
         public int Size { get; set; }
         public bool Visible { get; set; }
-        public bool OnTop { get; set; }
+        public string Language { get; set; }
+        public int TitleSize { get; set; }
+        public bool ShowDates { get; set; }
         public double? Left { get; set; }
         public double? Top { get; set; }
         public bool Configured { get; set; }
-        public Data() { Version=1; Habits=new List<Habit>(); Size=1; Visible=true; }
+        public Data() { Version=1; Language=Locale.Default; TitleSize=14; Habits=new List<Habit>(); Size=1; Visible=true; }
         [ScriptIgnore] public IEnumerable<Habit> Active { get { return Habits.Where(h => h.Mask != 0); } }
         public void Validate() {
-            if (Version!=1 || Habits==null || Theme<0 || Theme>=6 || Size<0 || Size>=3 ||
+            if (!Locale.Codes.Contains(Language) || TitleSize<12 || TitleSize>20 || TitleSize%2!=0 || Version!=1 || Habits==null || Theme<0 || Theme>=6 || Size<0 || Size>=3 ||
                 Left.HasValue!=Top.HasValue || Math.Abs(Left.GetValueOrDefault())>100000 || Math.Abs(Top.GetValueOrDefault())>100000 ||
                 double.IsNaN(Left.GetValueOrDefault()) || double.IsNaN(Top.GetValueOrDefault())) throw new InvalidDataException();
             foreach(var h in Habits) {
