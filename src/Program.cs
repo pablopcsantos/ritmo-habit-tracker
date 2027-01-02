@@ -1,3 +1,16 @@
+/*
+ * Ritmo_ · Pablo Phillipe Cândido dos Santos
+ * PT — Aplicação desktop desenvolvida de forma independente por Pablo Phillipe Cândido dos Santos
+ * para acompanhar hábitos e programar alarmes. A IA generativa auxiliou o desenvolvimento.
+ * O autor responde pela concepção, implementação, integração e verificação.
+ * EN — Desktop application independently developed by Pablo Phillipe Cândido dos Santos
+ * to track habits and schedule alarms. Generative AI assisted development.
+ * The author is responsible for design, implementation, integration and verification.
+ * ES — Aplicación de escritorio desarrollada de forma independiente por Pablo Phillipe Cândido dos Santos
+ * para registrar hábitos y programar alarmas. La IA generativa ayudó en el desarrollo.
+ * El autor es responsable del diseño, la implementación, la integración y la verificación.
+ * Currículo Lattes: http://lattes.cnpq.br/9500873674712528
+ */
 using System;
 using System.IO;
 using System.Linq;
@@ -16,7 +29,7 @@ using Forms=System.Windows.Forms;
 
 [assembly:AssemblyTitle("Ritmo_")]
 [assembly:AssemblyProduct("Ritmo_")]
-[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
 namespace Ritmo {
     partial class Desktop {
         [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
@@ -63,7 +76,7 @@ namespace Ritmo {
                     var wait=ThreadPool.RegisterWaitForSingleObject(signal,delegate(object o,bool timeout) {
                         app.Dispatcher.BeginInvoke(new Action(desktop.OpenMain));
                     },null,-1,false);
-                    app.Exit+=delegate {wait.Unregister(null); desktop.tray.Dispose();};
+                    app.Exit+=delegate {wait.Unregister(null); desktop.StopAlarms(); desktop.tray.Dispose();};
                     app.SessionEnding+=delegate {desktop.exiting=true;};
                     desktop.Refresh();
                     if (!background) desktop.OpenMain();
@@ -93,9 +106,8 @@ namespace Ritmo {
             menu.Items.Add("",null,delegate{exiting=true; Application.Current.Shutdown();});
             tray.ContextMenuStrip=menu;
             tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left) OpenMain();};
-            var timer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(15) };
-            timer.Tick+=delegate { NewDay(); };
-            timer.Start();
+            alarmTimer.Tick+=delegate { NewDay(); CheckAlarms(DateTime.Now); };
+            alarmTimer.Start();
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=delegate {widget.Dispatcher.BeginInvoke(new Action(RenderWidget));};
         }
         bool NewDay() {
@@ -108,9 +120,9 @@ namespace Ritmo {
         }
         bool Save() {
             try {
-                store.Save(data); saved=Store.Encode(data); return true;
+                store.Save(data); saved=Store.Encode(data); ReconcileAlarms(); return true;
             } catch(Exception e) {
-                data=Store.Decode(saved);
+                data=Store.Decode(saved); ReconcileAlarms();
                 if(editing) cancelEditor();
                 MessageBox.Show(L("A alteração foi desfeita. Não foi possível salvar.\n","Could not save. The change was undone.\n","No se pudo guardar. Se deshizo el cambio.\n")+e.Message,"Ritmo_");
                 Refresh(); return false;

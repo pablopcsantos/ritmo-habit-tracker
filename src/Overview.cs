@@ -93,7 +93,7 @@ namespace Ritmo {
             var table=V(M(labels,18,13,12,12));
             foreach(var h in active) {
                 var row=RowGrid();
-                Put(row,Name(h,Dates.Frequency(h.Mask)));
+                Put(row,Name(h,(h.Alarm==null?"":"⏰ "+h.Alarm.Summary()+"  ·  ")+Dates.Frequency(h.Mask)));
                 for(int i=0;i<7;i++) Put(row,Cell(h,start.AddDays(i),Colors[h.Color]),i+1);
                 Put(row,Symbol(Edit,L("Editar ","Edit ","Editar ")+h.Name,()=>Editor(h)),8);
                 table.Children.Add(Rule());table.Children.Add(M(row,18,10,12,10));

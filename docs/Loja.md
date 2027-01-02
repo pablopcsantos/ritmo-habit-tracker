@@ -8,7 +8,7 @@ O script `package.ps1` recompila o aplicativo, prepara os ícones e inclui um in
 .\package.ps1
 ```
 
-O pacote usa a identidade do produto **Ritmo_** (9NF6FVXX007N), a arquitetura x64 e a versão 1.1.0.0. O script usa MakePri e MakeAppx da mesma pasta do SDK para incluir os recursos pt-BR, en-US e es-ES. A saída em `bin\Ritmo-x64.msix` é destinada à submissão na Store. Para experimentar a versão portátil, execute `bin\Ritmo.exe`.
+O pacote usa a identidade do produto **Ritmo_** (9NF6FVXX007N), a arquitetura x64 e a versão 1.2.0.0. O script usa MakePri e MakeAppx da mesma pasta do SDK para incluir os recursos pt-BR, en-US e es-ES. A saída em `bin\Ritmo-x64.msix` é destinada à submissão na Store. Para experimentar a versão portátil, execute `bin\Ritmo.exe`.
 
 ## Preparar uma submissão
 
@@ -29,3 +29,16 @@ O pacote usa a identidade do produto **Ritmo_** (9NF6FVXX007N), a arquitetura x6
 - Exportar e importar dados, atualizar o pacote e validar a preservação do histórico. Desinstalar e verificar os atalhos.
 
 - Alternar entre os três idiomas, tamanhos de título e modos do cabeçalho. Confirmar que o widget permanece atrás dos demais aplicativos.
+
+## Novidades da versão 1.2
+
+- **pt-BR** — Programe um alarme por hábito nos dias escolhidos, uma vez ou em intervalos personalizados. O aviso aparece sobre outras janelas e toca até você desligá-lo. Mantenha o Ritmo_ aberto ou na bandeja.
+- **en-US** — Set an alarm for each habit on selected days, once or at custom intervals. A reminder appears over other windows and sounds until dismissed. Keep Ritmo_ open or in the system tray.
+- **es-ES** — Programa una alarma por hábito en los días elegidos, una vez o a intervalos personalizados. El aviso aparece sobre otras ventanas y suena hasta que lo apagues. Mantén Ritmo_ abierto o en la bandeja.
+
+## Notas para certificação
+
+No account or network connection is required. This WPF desktop app uses runFullTrust for the system tray, desktop widget, optional shortcut and local Windows alarm window. Create a habit for today, select Once and enter the next local minute in 24-hour format. Close the dashboard to the tray and open another window. The topmost reminder should sound repeatedly until Stop alarm is selected. The habit stays unchecked. Edit it, choose Repeat and set a one-minute interval for the next three minutes. Check that stopping one occurrence leaves later ones enabled. Select Off to cancel future alarms. Quit Ritmo_ from the system tray to end the process.
+
+- [Privacidade](https://github.com/pablopcsantos/ritmo-habit-tracker/blob/main/PRIVACY.md)
+- [Suporte](https://github.com/pablopcsantos/ritmo-habit-tracker/issues)

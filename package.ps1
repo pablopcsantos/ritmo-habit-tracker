@@ -4,7 +4,7 @@ param(
     [string]$Publisher='CN=A3E973B8-1411-4314-B754-F3DADD99C070',
     [string]$PublisherName='pablopcdsantos',
     [string]$DisplayName='Ritmo_',
-    [string]$Version='1.1.0.0'
+    [string]$Version='1.2.0.0'
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot

@@ -39,6 +39,7 @@ namespace Ritmo {
                 Verify(!d.main.IsVisible && d.widget.IsVisible,"close to tray");
                 d.ToggleWidget();Verify(!d.widget.IsVisible,"hide widget");
                 d.ToggleWidget();Verify(d.widget.IsVisible,"show widget");
+                d.TestPopup();
                 string path=Path.GetDirectoryName(storage.FileName);
                 Link(Path.Combine(path,"desktop.lnk"),false);
                 Link(Path.Combine(path,"startup.lnk"),true);
@@ -52,6 +53,16 @@ namespace Ritmo {
                 d.main.Close();d.widget.Close();
                 app.Shutdown();
             }
+        }
+        void TestPopup() {
+            ringing.Add(data.Habits[0]);
+            ShowAlarm();
+            try {
+                popup.UpdateLayout();
+                Verify(popup.IsVisible && popup.Topmost && tone!=null,"native topmost alarm with looping player");
+                Click((UIElement)popup.Content,"Apagar alarma");
+                Verify(popup==null && tone==null,"dismiss closes window and releases sound");
+            } finally {StopAlarms();}
         }
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         static extern IntPtr GetWindow(IntPtr window, int direction);

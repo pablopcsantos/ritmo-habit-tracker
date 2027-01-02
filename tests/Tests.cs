@@ -123,6 +123,7 @@ namespace Ritmo {
             Render((FrameworkElement)a.widget.Content,a.widget.Width,double.PositiveInfinity,"overflow");
             Verify(a.widgetRows.VerticalOffset>0,"keep widget scroll after refresh");
             a.TestLanguages();
+            a.TestAlarms();
             Console.WriteLine(count+" tests passed");
         }
     }

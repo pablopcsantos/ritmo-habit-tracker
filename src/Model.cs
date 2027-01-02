@@ -37,6 +37,7 @@ namespace Ritmo {
         public string Name { get; set; }
         public int Icon { get; set; }
         public int Color { get; set; }
+        public HabitAlarm Alarm { get; set; }
         public int ArchivedMask { get; set; }
         public List<Plan> Plans { get; set; }
         readonly HashSet<string> Done = new HashSet<string>();
@@ -52,7 +53,10 @@ namespace Ritmo {
         public bool Has(DateTime date) { return Done.Contains(Dates.Key(date)); }
         public bool Due(DateTime date) {
             string key = Dates.Key(date);
-            if (Done.Contains(key)) return true;
+            return Done.Contains(key) || Scheduled(date);
+        }
+        public bool Scheduled(DateTime date) {
+            string key = Dates.Key(date);
             var p = Plans.LastOrDefault(x => string.CompareOrdinal(x.From,key) <= 0);
             return p != null && (p.Mask & (1 << Dates.Index(date))) != 0;
         }
@@ -95,6 +99,7 @@ namespace Ritmo {
                 if (h==null || string.IsNullOrWhiteSpace(h.Name) || h.Name.Length>60 || h.Name.Any(char.IsControl) ||
                     h.Icon<0 || h.Icon>=12 || h.Color<0 || h.Color>=6 || h.ArchivedMask<0 || h.ArchivedMask>127 || h.Plans==null ||
                     h.Plans.Count==0) throw new InvalidDataException();
+                if(h.Alarm!=null && !h.Alarm.Valid()) throw new InvalidDataException();
                 var last = new DateTime(1899,12,31);
                 foreach(var p in h.Plans) {
                     var date=Dates.Parse(p.From);

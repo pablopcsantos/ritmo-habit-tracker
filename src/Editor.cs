@@ -23,7 +23,8 @@ namespace Ritmo {
             var days=new UniformGrid{Columns=7};
             var symbols=new UniformGrid{Columns=6};
             var colors=new UniformGrid{Columns=6};
-            var error=T("",13,"#FFA08B",true);
+            var error=T("",13,"#FFA08B",true); error.TextWrapping=TextWrapping.Wrap;
+            var alarm=new AlarmEditor(create?null:current.Alarm);
             Action update=null;
             update=delegate{
                 days.Children.Clear();symbols.Children.Clear();colors.Children.Clear();
@@ -54,7 +55,10 @@ namespace Ritmo {
                 if(create && (!DateTime.TryParseExact(start.Text,Locale.DatePattern,Dates.Culture,DateTimeStyles.None,out from) || from>today || from.Year<1900)) {
                     error.Text=L("Use uma data válida até hoje (dd/mm/aaaa).","Use today or an earlier date (mm/dd/yyyy).","Usa una fecha válida hasta hoy (dd/mm/aaaa).");return;
                 }
+                HabitAlarm schedule;
+                if(!alarm.Read(out schedule,error)) return;
                 var h=current??new Habit();
+                h.Alarm=schedule;
                 if(create) data.Habits.Add(h);
                 h.Name=value;h.Color=color;h.Icon=icon;
                 if(create || mask!=h.Mask) h.Schedule(from,mask);
@@ -69,7 +73,7 @@ namespace Ritmo {
                 if(!Ask(L("Arquivar este hábito? Você poderá restaurá-lo nas configurações.","Archive this habit? You can restore it in Settings.","¿Archivar este hábito? Podrás restaurarlo en Configuración.")))return;
                 current.Schedule(today,0);cancelEditor();Commit();
             },L("Arquivar","Archive","Archivar")),H(M(ActionButton(L("Cancelar","Cancel","Cancelar"),cancelEditor),0,0,8),ok));
-            var card=Box(V(Pair(T(heading,23,Text,true),Symbol(Close,L("Fechar","Close","Cerrar"),cancelEditor)),Label(L("Nome   ·   até 55 caracteres","Name   ·   up to 55 characters","Nombre   ·   hasta 55 caracteres")),name,Label(L("Repetir em","Repeat on","Repetir los")),days,
+            var card=Box(V(Pair(T(heading,23,Text,true),Symbol(Close,L("Fechar","Close","Cerrar"),cancelEditor)),Label(L("Nome   ·   até 55 caracteres","Name   ·   up to 55 characters","Nombre   ·   hasta 55 caracteres")),name,Label(L("Repetir em","Repeat on","Repetir los")),days,alarm.View,
                 create?Label(L("Data de início   ·   dd/mm/aaaa","Start date   ·   mm/dd/yyyy","Fecha de inicio   ·   dd/mm/aaaa")):null,create?start:null,
                 Label(L("Ícone","Icon","Icono")),symbols,Label(L("Cor","Color","Color")),colors,M(error,0,10,0,10),bottom),PanelBg,24,20,Line);
             shade.Child=ScrollCard(card);root.Children.Add(shade);
@@ -117,7 +121,7 @@ namespace Ritmo {
                 M(Box(V(StartupRow(),Rule(),Option(L("Atalho na área de trabalho","Desktop shortcut","Acceso en el escritorio"),L("Use o atalho para reabrir o painel do Ritmo_.","Use the shortcut to reopen the Ritmo_ dashboard.","Usa el acceso directo para volver a abrir el panel de Ritmo_."),ActionButton(L("Criar atalho","Create shortcut","Crear acceso directo"),()=>ShellChange(()=>Link(Shortcut,false)))),
                     Rule(),Option(L("Bandeja do sistema","System tray","Bandeja del sistema"),L("Fechar a janela mantém o widget em execução. Para encerrar, clique com o botão direito no ícone e escolha Sair do Ritmo_.","Closing the window keeps the widget running. To quit, right-click the tray icon and choose Quit Ritmo_.","El widget sigue activo al cerrar la ventana. Para salir, haz clic derecho en el icono y elige Salir de Ritmo_."),T(""))),PanelBg,18,15,Line),0,12,0,22),
                 T(L("Seus dados","Your data","Tus datos"),19,Text,true),
-                M(Box(Option(L("Cópia de segurança","Backup","Copia de seguridad"),L("Hábitos, histórico e aparência em um arquivo JSON.","Habits, history and preferences in a JSON file.","Hábitos, historial y preferencias en un archivo JSON."),H(M(ActionButton(L("Importar","Import","Importar"),Import),0,0,8),ActionButton(L("Exportar","Export","Exportar"),Export))),PanelBg,18,15,Line),0,12,0,22));
+                M(Box(Option(L("Cópia de segurança","Backup","Copia de seguridad"),L("Hábitos, alarmes, histórico e aparência em um arquivo JSON.","Habits, alarms, history and preferences in a JSON file.","Hábitos, alarmas, historial y preferencias en un archivo JSON."),H(M(ActionButton(L("Importar","Import","Importar"),Import),0,0,8),ActionButton(L("Exportar","Export","Exportar"),Export))),PanelBg,18,15,Line),0,12,0,22));
             if(data.Habits.Any(h=>h.Mask==0))body.Children.Add(T(L("Arquivados","Archived habits","Hábitos archivados"),19,Text,true));
             foreach(var h in data.Habits.Where(x=>x.Mask==0)){
                 body.Children.Add(M(Box(Pair(Name(h,L("Arquivado","Archived","Archivado")),H(
@@ -136,7 +140,7 @@ namespace Ritmo {
             Data next;
             try { if(new FileInfo(dialog.FileName).Length>16777216)throw new InvalidDataException();next=Store.Decode(File.ReadAllText(dialog.FileName)); }
             catch {MessageBox.Show(L("Não foi possível ler a cópia de segurança. Seus dados foram mantidos.","Could not read the backup. Your data is unchanged.","No se pudo leer la copia de seguridad. Tus datos siguen intactos."),"Ritmo_");return;}
-            if(!Ask(L("Substituir todos os hábitos, o histórico e a aparência pelos dados desta cópia?","Replace all habits, history and preferences with this backup?","¿Reemplazar los hábitos, el historial y las preferencias por esta copia?")))return;
+            if(!Ask(L("Substituir todos os hábitos, alarmes, o histórico e a aparência pelos dados desta cópia?","Replace all habits, alarms, history and preferences with this backup?","¿Reemplazar los hábitos, las alarmas, el historial y las preferencias por esta copia?")))return;
             next.Configured=true;data=next;Commit();
         }
     }

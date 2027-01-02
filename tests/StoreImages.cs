@@ -50,6 +50,7 @@ namespace Ritmo {
                         if(k< -5?(i+k)%4!=0:(bits[i]&(1<<(k+5)))!=0)row.Toggle(a.today.AddDays(k),a.today);
                     a.data.Habits.Add(row);
                 }
+                a.data.Habits[1].Alarm=new HabitAlarm {Start=480,End=1200,Interval=120};
                 string prefix=lang+"/";
                 a.ScreenImage(prefix+"01",0,860);
                 a.data.TitleSize=16;a.data.Size=2;
@@ -71,8 +72,8 @@ namespace Ritmo {
                 Png(scene,prefix+"02",1920,1080);
                 a.data.ShowDates=true; a.data.Theme=2;
                 a.ScreenImage(prefix+"03",2,780);
-                a.Navigate(0);a.Editor(a.data.Habits[3]); Layout(a.root,1280,800);
-                Png(a.root,prefix+"04",1920,1200,144);a.cancelEditor();
+                a.Navigate(0);a.Editor(a.data.Habits[1]); Layout(a.root,1280,960);
+                Png(a.root,prefix+"04",1920,1440,144);a.cancelEditor();
                 a.data.Habits.RemoveRange(4,2);
                 a.ScreenImage(prefix+"05",1,880);
                 a.ScreenImage(prefix+"06",3,960);
